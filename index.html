@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; font-src blob: data:; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>再见，2026</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;background:#071a44}#boot{height:100vh;height:100dvh;display:grid;place-content:center;text-align:center;color:#fff0ca;font:16px/1.7 system-ui;padding:0 28px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 95%,#9b5344,#162a57 52%,#061432 94%)}#boot b{font:italic 54px Georgia;letter-spacing:3px;text-shadow:0 3px 24px #fbd79c88}#boot p{margin:16px auto;max-width:26em}#boot progress{accent-color:#ffcb79;width:180px;margin:8px auto}#boot button,.waitFilm{font:inherit;background:#ffe2a3;color:#652e1a;border:1px solid #ffeaca;padding:9px 22px;border-radius:24px;margin:8px auto}.waitFilm{display:block}
+</style>
+</head>
+<body>
+<main id="boot"><b>2026</b><p id="state" role="status">正在打开小院…</p><progress id="progress" max="100"></progress><button hidden onclick="location.reload()">重新打开</button></main>
+<script>
+(async()=>{
+'use strict';
+const packs={"a":"5d9ad3580c23291278b7","b":"8b7642e5e9c5eb61176b","c":"29e907eb75e9b2cd490f","d":"5a7d1117791160048722","e":"13a10d10f7b54ddcd9b4","f":"05ace4b735b7d5613c84"},state=document.querySelector('#state'),bar=document.querySelector('#progress');
+const fragment=location.hash.slice(1);
+function fail(msg,retry=false){state.textContent=msg;bar.hidden=true;document.querySelector('#boot button').hidden=!retry}
+if(!/^[A-Za-z0-9_-]{43}$/.test(fragment))return fail('请使用收到的完整链接，或重新扫描二维码。');
+if(!window.crypto?.subtle)return fail('请在新版浏览器中用 HTTPS 打开完整链接。');
+try{
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const utf=new TextDecoder(),assets=new Map(),texts=new Map(),jobs=new Map();
+ const totals={},received={};
+ async function unpack(id){
+   const res=await fetch(id+'.bin?v='+packs[id],{credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const size=Number(res.headers.get('content-length'));
+   let bytes;
+   if((id==='a'||id==='b')&&size&&res.body){
+    const stream=res.body.getReader(),chunks=[];totals[id]=size;received[id]=0;
+    for(;;){
+     const {done,value}=await stream.read();if(done)break;
+     chunks.push(value);received[id]+=value.length;
+     if(totals.a&&totals.b)bar.value=96*(received.a+received.b)/(totals.a+totals.b);
+    }
+    bytes=new Uint8Array(await new Blob(chunks).arrayBuffer());
+   }else bytes=new Uint8Array(await res.arrayBuffer());
+   const clear=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12),additionalData:new TextEncoder().encode(id)},key,bytes.subarray(12)));
+   let p=clear.indexOf(10);
+   const manifest=JSON.parse(utf.decode(clear.subarray(0,p++)));
+   for(const [name,type,n] of manifest){
+    const part=clear.subarray(p,p+n);p+=n;
+    if(type==='text/plain')texts.set(name,utf.decode(part));
+    else assets.set(name,URL.createObjectURL(new Blob([part],{type})));
+   }
+ }
+ function get(id){
+   if(!jobs.has(id))jobs.set(id,unpack(id).catch(e=>{jobs.delete(id);throw e}));
+   return jobs.get(id);
+ }
+ window.media=name=>{if(!assets.has(name))throw Error('Missing asset');return assets.get(name)};
+ function css(name,base=''){
+   const style=document.createElement('style');
+   style.textContent=texts.get(name).replace(/url\(["']?([\w./-]+\.(?:png|jpg|ttf))["']?\)/g,(_,file)=>'url("'+media(base+file)+'")');
+   document.head.append(style);texts.delete(name);
+ }
+ const script=name=>new Promise((ok,no)=>{
+   const el=document.createElement('script');
+   el.src=URL.createObjectURL(new Blob([texts.get(name)],{type:'text/javascript'}));
+   el.onload=()=>{URL.revokeObjectURL(el.src);texts.delete(name);ok()};el.onerror=no;document.head.append(el);
+ });
+ let pages;
+ window.loadPages=()=>pages??=(async()=>{
+   await Promise.all([get('c'),get('d')]);css('sheet','rou/');await script('reader');
+   if(!window.rouReader)throw Error('Reader');
+ })().catch(e=>{pages=null;throw e});
+ window.loadFilm=async(video,id,stage)=>{
+   const msg=document.createElement('button');msg.className='waitFilm';msg.disabled=true;msg.textContent='视频加载中…';stage.append(msg);
+   try{await get(id);if(!stage.isConnected)return;video.src=media(id);msg.remove()}
+   catch{msg.textContent='重新加载视频';msg.disabled=false;msg.onclick=()=>{msg.remove();window.loadFilm(video,id,stage)}}
+ };
+ await Promise.all([get('a'),get('b')]);bar.value=100;
+ css('style');await script('messages');await script('sprites');
+ const shell=document.createElement('template');shell.innerHTML=texts.get('body');texts.delete('body');
+ document.body.append(shell.content);
+ await script('app');await script('music');document.querySelector('#boot').remove();
+ if(!navigator.connection?.saveData)document.querySelector('#enterOnly').addEventListener('click',()=>window.loadPages().catch(()=>{}),{once:true});
+}catch(e){fail(e.name==='OperationError'?'链接不完整或内容已更新，请用完整链接重新打开。':'小院暂时没打开，请检查网络后重试。',true)}
+})();
+</script>
+</body></html>
