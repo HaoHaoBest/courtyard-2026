@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; font-src blob: data:; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; font-src blob: data:; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>再见，2026</title>
 <link rel="icon" href="data:,">
 <style>
@@ -17,7 +17,7 @@ html,body{margin:0;background:#071a44}#boot{height:100vh;height:100dvh;display:g
 <script>
 (async()=>{
 'use strict';
-const packs={"a":"5d9ad3580c23291278b7","b":"8b7642e5e9c5eb61176b","c":"29e907eb75e9b2cd490f","d":"5a7d1117791160048722","e":"13a10d10f7b54ddcd9b4","f":"05ace4b735b7d5613c84"},state=document.querySelector('#state'),bar=document.querySelector('#progress');
+const packs={"a":"bf4fb6f396a87e078f03","b":"8b7642e5e9c5eb61176b","c":"29e907eb75e9b2cd490f","d":"5a7d1117791160048722","e":"13a10d10f7b54ddcd9b4","f":"05ace4b735b7d5613c84"},state=document.querySelector('#state'),bar=document.querySelector('#progress');
 const fragment=location.hash.slice(1);
 function fail(msg,retry=false){state.textContent=msg;bar.hidden=true;document.querySelector('#boot button').hidden=!retry}
 if(!/^[A-Za-z0-9_-]{43}$/.test(fragment))return fail('请使用收到的完整链接，或重新扫描二维码。');
