@@ -17,7 +17,7 @@ html,body{margin:0;background:#071a44}#boot{height:100vh;height:100dvh;display:g
 <script>
 (async()=>{
 'use strict';
-const packs={"a":"bf4fb6f396a87e078f03","b":"8b7642e5e9c5eb61176b","c":"29e907eb75e9b2cd490f","d":"5a7d1117791160048722","e":"13a10d10f7b54ddcd9b4","f":"05ace4b735b7d5613c84"},state=document.querySelector('#state'),bar=document.querySelector('#progress');
+const packs={"a":"8791d69f2662025e4c76","b":"8b7642e5e9c5eb61176b","c":"29e907eb75e9b2cd490f","d":"5a7d1117791160048722","e":"13a10d10f7b54ddcd9b4","f":"05ace4b735b7d5613c84"},state=document.querySelector('#state'),bar=document.querySelector('#progress');
 const fragment=location.hash.slice(1);
 function fail(msg,retry=false){state.textContent=msg;bar.hidden=true;document.querySelector('#boot button').hidden=!retry}
 if(!/^[A-Za-z0-9_-]{43}$/.test(fragment))return fail('请使用收到的完整链接，或重新扫描二维码。');
@@ -79,7 +79,7 @@ try{
  const shell=document.createElement('template');shell.innerHTML=texts.get('body');texts.delete('body');
  document.body.append(shell.content);
  await script('app');await script('music');document.querySelector('#boot').remove();
- if(!navigator.connection?.saveData)document.querySelector('#enterOnly').addEventListener('click',()=>window.loadPages().catch(()=>{}),{once:true});
+ if(!navigator.connection?.saveData)document.querySelector('#welcome').addEventListener('close',()=>window.loadPages().catch(()=>{}),{once:true});
 }catch(e){fail(e.name==='OperationError'?'链接不完整或内容已更新，请用完整链接重新打开。':'小院暂时没打开，请检查网络后重试。',true)}
 })();
 </script>
